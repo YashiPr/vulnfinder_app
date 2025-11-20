@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+        <title>VulnFinder – Results</title>
+
+    <style>
+        :root {
+            --blue: #0b1d3a;
+            --gold: #f1c40f;
+            --bg: #f4f6fb;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 0;
+            color: var(--blue);
+        }
+
+        .page {
+            min-height: 100vh;
+            padding: 32px 12px 40px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .card {
+            background: var(--white);
+            width: 100%;
+            max-width: 960px;
+            border-radius: 16px;
+            padding: 22px 24px 26px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border-top: 6px solid var(--gold);
+        }
+
+        h1 {
+            margin: 0 0 6px;
+            font-size: 26px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .summary {
+            font-size: 14px;
+            color: rgba(11, 29, 58, 0.7);
+            margin-bottom: 16px;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(11, 29, 58, 0.06);
+            margin-right: 6px;
+        }
+
+        .pill--gold {
+            background: rgba(241, 196, 15, 0.16);
+            color: #9c7b00;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        thead {
+            background: linear-gradient(90deg, var(--blue), #163b7a);
+            color: var(--white);
+        }
+
+        th, td {
+            padding: 10px 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            font-size: 11px;
+        }
+
+        tbody tr:nth-child(every) {
+            background: #fafbff;
+        }
+
+        tbody tr:nth-child(odd) {
+            background: #f9fbff;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #ffffff;
+        }
+
+        tbody tr:hover {
+            background: rgba(241, 196, 15, 0.09);
+        }
+
+        .cve-id {
+            font-family: "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--blue);
+        }
+
+        .severity-tag {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .sev-low { background: #e0f8e9; color: #1b7940; }
+        .sev-medium { background: #fff3d4; color: #8e6b00; }
+        .sev-high { background: #ffe0d5; color: #b13b16; }
+        .sev-critical { background: #ffdadf; color: #a00223; }
+        .sev-na { background: #dfe6f7; color: #34495e; }
+
+        .footer {
+            margin-top: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: rgba(11, 29, 58, 0.65);
+        }
+
+        .btn-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: none;
+            background: rgba(11, 29, 58, 0.06);
+            color: var(--blue);
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .btn-link:hover {
+            background: rgba(11, 29, 58, 0.12);
+        }
+
+        @media (max-width: 700px) {
+            .card {
+                padding: 18px 12px 22px;
+            }
+
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+
+            thead {
+                display: none;
+            }
+
+            tbody tr {
+                margin-bottom: 10px;
+                border-radius: 10px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+                background: var(--white);
+                padding: 8px 10px;
+            }
+
+            td {
+                padding: 4px 0;
+                font-size: 13px;
+            }
+
+            td::before {
+                content: attr(data-label);
+                display: block;
+                font-size: 11px;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: rgba(11, 29, 58, 0.6);
+                margin-bottom: 1px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <div class="card">
+        <h1>VulnFinder – Results</h1>
+
+        <div class="summary">
+            <span class="pill pill--gold">
+                {{ limit }} result{% if limit != 1 %}s{% endif %}
+            </span>
+            <span class="pill">
+                Keyword: <strong>{{ keyword }}</strong>
+            </span>
+            {% if severity != "ALL" %}
+                <span class="pill">
+                    Min severity: <strong>{{ severity }}</strong>
+                </span>
+            {% else %}
+                <span class="pill">
+                    All severities
+                </span>
+            {% endif %}
+        </div>
+
+        {% if results %}
+            <table>
+                <thead>
+                <tr>
+                    <th style="width: 15%;">CVE ID</th>
+                    <th style="width: 55%;">Description</th>
+                    <th style="width: 15%;">Severity</th>
+                    <th style="width: 15%;">Published</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for r in results %}
+                    {% set sev = (r.severity or "N/A") | upper %}
+                    <tr>
+                        <td class="cve-id" data-label="CVE ID">
+                            {{ r.id }}
+                        </td>
+                        <td data-label="Description">
+                            {{ r.description }}
+                        </td>
+                        <td data-label="Severity">
+                            {% set sev_class = "sev-na" %}
+                            {% if sev == "LOW" %}{% set sev_class = "sev-low" %}
+                            {% elif sev == "MEDIUM" %}{% set sev_class = "sev-medium" %}
+                            {% elif sev == "HIGH" %}{% set sev_class = "sev-high" %}
+                            {% elif sev == "CRITICAL" %}{% set sev_class = "sev-critical" %}
+                            {% endif %}
+                            <span class="severity-tag {{ sev_class }}">
+                                {{ sev }}
+                            </span>
+                        </td>
+                        <td data-label="Published">
+                            {{ r.published }}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No vulnerabilities found for this search.</p>
+        {% endif %}
+
+        <div class="footer">
+            <a href="{{ url_for('index') }}" class="btn-link">← Back to new search</a>
+            <span>Data source: NIST NVD API</span>
+        </div>
+    </div>
+</div>
+</body>
+</html>
